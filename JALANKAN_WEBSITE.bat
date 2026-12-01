@@ -18,7 +18,7 @@ echo Menjalankan website...
 echo Setelah Vite siap, buka http://localhost:5173
 echo Jangan tutup jendela ini selama website digunakan.
 echo.
-call npm.cmd run dev
+call npm.cmd run dev -- --open
 if errorlevel 1 goto failed
 
 goto end

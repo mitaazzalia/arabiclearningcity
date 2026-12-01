@@ -1,13 +1,13 @@
-# MULAI DI SINI — Arabic Learning City v0.7
+# MULAI DI SINI — Arabic Learning City v0.8
 
 Versi ini sudah membawa tampilan dark navy dan halaman masuk/daftar. Ikuti langkah singkat berikut.
 
 ## A. Membuka website di komputer
 
 1. Ekstrak ZIP ke folder yang mudah ditemukan.
-2. Buka folder `arabic-learning-universe` di VS Code.
-3. Cara paling mudah: klik dua kali file `JALANKAN_WEBSITE.bat` di folder proyek. File ini akan memasang paket yang diperlukan (jika belum ada), lalu menjalankan website.
-4. Buka alamat `http://localhost:5173` jika belum terbuka otomatis. Jangan tutup jendela hitam selama website digunakan.
+2. Buka folder `arabic-learning-universe` melalui File Explorer.
+3. Klik dua kali file `JALANKAN_WEBSITE.bat`. File ini akan memasang paket yang diperlukan (jika belum ada), menjalankan website, dan membuka browser.
+4. Jangan tutup jendela hitam selama website digunakan. VS Code tidak wajib untuk menjalankan pratinjau.
 5. Sebelum Supabase disambungkan, tekan **Jelajahi pratinjau tanpa akun** untuk melihat isi website.
 
 ## B. Mengaktifkan login sungguhan
@@ -27,11 +27,17 @@ Versi ini sudah membawa tampilan dark navy dan halaman masuk/daftar. Ikuti langk
 
 Setelah itu, siswa bisa mendaftar menggunakan nama lengkap, email, kata sandi, dan jenjang SMP/MTs atau SMA/MA. Guru dapat mengajukan akses, tetapi hak guru harus disetujui administrator.
 
-## C. Memperbarui website Vercel
+## C. Memperbarui website Vercel tanpa VS Code
 
-1. Masukkan `VITE_SUPABASE_URL` dan `VITE_SUPABASE_PUBLISHABLE_KEY` pada Vercel → Project → Settings → Environment Variables.
-2. Push folder proyek ini ke repository GitHub yang digunakan oleh Vercel.
-3. Jalankan redeploy di Vercel.
+1. Ekstrak ZIP ini menggunakan File Explorer.
+2. Buka repository GitHub yang terhubung ke Vercel.
+3. Pilih **Add file → Upload files**, lalu unggah isi folder proyek `arabic-learning-universe` (termasuk folder `src`, `public`, `supabase`, dan file `package.json`).
+4. Commit perubahan ke branch yang dipakai Vercel, biasanya `main`.
+5. Vercel akan memulai deployment baru secara otomatis jika integrasi GitHub aktif.
+6. Masukkan `VITE_SUPABASE_URL` dan `VITE_SUPABASE_PUBLISHABLE_KEY` pada Vercel → Project → Settings → Environment Variables jika login sungguhan ingin diaktifkan.
+
+Alternatif: buka folder proyek di VS Code dan push melalui Git, tetapi langkah itu tidak wajib jika kamu nyaman memakai GitHub melalui browser.
+
 
 **Penting:** Jangan pernah memasukkan Supabase `service_role` key ke file frontend atau GitHub.
 

@@ -1,6 +1,12 @@
-# Arabic Learning City v0.7.0
+# Arabic Learning City v0.8.0
 
-Website pembelajaran Bahasa Arab dengan peta kota ilustratif yang dapat dijelajahi, halaman pembuka dark navy, dan alur autentikasi email/kata sandi. Siswa memilih kawasan, masuk ke lokasi, membaca teks Arab, menyimak narasi, mempelajari mufradat, dan mengerjakan evaluasi bertingkat.
+Website pembelajaran Bahasa Arab dengan peta kota ilustratif yang dapat dijelajahi, halaman pembuka dark navy, alur autentikasi email/kata sandi, dan dependensi Three.js yang lengkap untuk kompatibilitas komponen 3D pada repositori GitHub. Siswa memilih kawasan, masuk ke lokasi, membaca teks Arab, menyimak narasi, mempelajari mufradat, dan mengerjakan evaluasi bertingkat.
+
+## Perbaikan kompatibilitas v0.8.0
+
+- Menambahkan `@react-three/fiber` dan `@react-three/drei` ke dependencies. Ini memperbaiki error TypeScript `TS2307` dan elemen JSX Three (`mesh`, `group`, `sphereGeometry`, dan lainnya) apabila file `UniverseScene.tsx` versi lama masih tertinggal di repository GitHub.
+- Versi React 19 dan Three.js tetap dipertahankan.
+- Tidak menghapus lokasi, materi, kamus, generator audio, atau konfigurasi autentikasi dari versi sebelumnya.
 
 ## Penyempurnaan v0.5.0 dan perbaikan audio v0.6.0
 
@@ -158,7 +164,7 @@ arabic-learning-universe/
 
 ---
 
-# Arabic Learning City v0.7.0 · Dark Experience & Auth Stage 1
+# Arabic Learning City v0.8.0 · Dark Experience & Auth Stage 1
 
 Pembaruan tahap pertama mengubah tampilan utama menjadi dark navy, menambahkan halaman pembuka dengan ilustrasi kota, serta menambahkan alur masuk dan pendaftaran email/kata sandi.
 
@@ -223,3 +229,8 @@ Pembaruan ini sengaja memisahkan permintaan pendaftaran dari pemberian hak akses
 - Dashboard guru, manajemen kelas, kode gabung kelas, dan sinkronisasi progres ke database belum diaktifkan pada tahap ini.
 - Progres pembelajaran yang sudah ada masih menggunakan penyimpanan browser (`localStorage`). Login sudah disiapkan, tetapi pemantauan lintas perangkat dan rekap kelas menjadi pekerjaan tahap berikutnya.
 - Jika Supabase belum dihubungkan, halaman masuk tetap dapat dibuka dan tombol pratinjau dapat digunakan; pendaftaran dan login sungguhan akan aktif setelah environment variables dan SQL dipasang.
+
+
+## Catatan perbaikan deployment Vercel
+
+Jika log Vercel menampilkan `Cannot find module '@react-three/fiber'` atau `Cannot find module '@react-three/drei'`, gunakan `package.json` v0.8.0 ini. Kedua paket sekarang terdaftar sebagai dependencies produksi sehingga komponen `UniverseScene.tsx` lama yang masih ada di repository tidak lagi gagal hanya karena modul Three Fiber tidak ditemukan. Setelah perubahan masuk ke branch deployment, Vercel akan memasang dependencies baru dan menjalankan build ulang.

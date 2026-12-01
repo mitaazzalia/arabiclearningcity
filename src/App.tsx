@@ -231,7 +231,7 @@ function App() {
             <div className="mission-track"><i style={{ width: `${progress}%` }}/></div>
             <small>{completedIds.length} dari {lessons.length} materi tuntas</small>
           </div>
-          <div className="city-data-status"><i/> {dataSource === 'supabase' ? 'Terhubung ke Supabase' : 'Mode demo lokal'} · v0.7</div>
+          <div className="city-data-status"><i/> {dataSource === 'supabase' ? 'Terhubung ke Supabase' : 'Mode demo lokal'} · v0.8</div>
         </div>
       </aside>
 
