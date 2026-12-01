@@ -1,6 +1,6 @@
-# Arabic Learning City v0.6.0
+# Arabic Learning City v0.7.0
 
-Prototipe website pembelajaran Bahasa Arab dengan peta kota ilustratif yang dapat dijelajahi. Siswa memilih kawasan, masuk ke lokasi, membaca teks Arab, menyimak narasi, mempelajari mufradat, dan mengerjakan evaluasi bertingkat.
+Website pembelajaran Bahasa Arab dengan peta kota ilustratif yang dapat dijelajahi, halaman pembuka dark navy, dan alur autentikasi email/kata sandi. Siswa memilih kawasan, masuk ke lokasi, membaca teks Arab, menyimak narasi, mempelajari mufradat, dan mengerjakan evaluasi bertingkat.
 
 ## Penyempurnaan v0.5.0 dan perbaikan audio v0.6.0
 
@@ -155,3 +155,71 @@ arabic-learning-universe/
 - Rekaman MP3 penutur asli belum disertakan. Audio yang dapat terdengar melalui Web Speech API bergantung pada suara Bahasa Arab di perangkat.
 - Sebelum dipakai sebagai penilaian resmi, guru Bahasa Arab perlu meninjau butir soal dari sisi ketepatan bahasa, kesesuaian dengan teks/audio, dan tingkat kesulitan. Bank soal lokal dibangkitkan dari konten materi dan pertanyaan dasar per lokasi.
 - Build produksi perlu diverifikasi kembali pada lingkungan yang dapat mengakses registry npm. Pada proses sebelumnya, akses registry mengalami timeout; pemeriksaan sintaks dan validasi data tidak menggantikan build produksi penuh.
+
+---
+
+# Arabic Learning City v0.7.0 · Dark Experience & Auth Stage 1
+
+Pembaruan tahap pertama mengubah tampilan utama menjadi dark navy, menambahkan halaman pembuka dengan ilustrasi kota, serta menambahkan alur masuk dan pendaftaran email/kata sandi.
+
+### Yang berubah pada tahap ini
+- Halaman pembuka baru sebelum masuk ke peta kota.
+- Tema dark navy diterapkan pada sidebar, topbar, kawasan, kartu lokasi, kamus, materi, audio, dan evaluasi.
+- Pendaftaran akun siswa mandiri dengan nama lengkap, email, kata sandi, dan jenjang SMP/MTs atau SMA/MA.
+- Pengguna dapat mengajukan pendaftaran sebagai guru. Akun guru **tidak otomatis mendapat hak guru**; permintaan harus disetujui administrator.
+- Masuk, keluar, dan reset kata sandi menggunakan Supabase Auth.
+- Tombol pratinjau tanpa akun tetap tersedia untuk mencoba tampilan sebelum konfigurasi Supabase selesai.
+- 6 kawasan, 37 lokasi, 633 entri kamus, materi, evaluasi, dan generator audio dari versi sebelumnya tetap dipertahankan.
+
+### Menghubungkan ke proyek Supabase
+
+1. Di folder proyek, salin `.env.example` dan beri nama `.env.local`.
+2. Buka Supabase Dashboard → **Project Settings → API**.
+3. Salin Project URL dan Publishable key ke `.env.local` seperti contoh berikut:
+
+```env
+VITE_SUPABASE_URL=https://PROJECT_REF.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxxxxxxxx
+```
+
+4. Di Supabase Dashboard → **SQL Editor**, jalankan `supabase/schema.sql` jika skema dasar belum pernah dijalankan.
+5. Setelah itu jalankan `supabase/migrations/20261201_auth_stage1.sql`.
+6. Pastikan Authentication → Providers → Email aktif. Jika konfirmasi email diaktifkan, siswa harus membuka email verifikasi sebelum masuk.
+7. Jalankan aplikasi:
+
+```powershell
+npm.cmd install
+npm.cmd run dev
+```
+
+Jika file `.env.local` sudah berisi URL dan key, tutup lalu jalankan ulang server Vite agar variabel baru terbaca.
+
+### Mengatur variabel di Vercel
+
+Tambahkan dua Environment Variables berikut pada Vercel Project → Settings → Environment Variables:
+
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
+
+Pilih environment **Production**, **Preview**, dan **Development** sesuai kebutuhan, simpan, lalu lakukan redeploy. Jangan memasukkan `service_role` key ke aplikasi frontend atau ke GitHub.
+
+### Persetujuan akun guru
+
+Pendaftaran guru membuat baris permintaan berstatus `pending`, tetapi profil tetap berperan `student` sampai administrator menyetujuinya. Setelah identitas guru diperiksa, administrator dapat menjalankan SQL berikut dengan UUID pengguna yang benar:
+
+```sql
+update public.profiles
+set role = 'teacher'
+where id = 'UUID_PENGGUNA';
+
+update public.teacher_access_requests
+set status = 'approved', reviewed_at = now()
+where user_id = 'UUID_PENGGUNA';
+```
+
+Pembaruan ini sengaja memisahkan permintaan pendaftaran dari pemberian hak akses guru. Siswa tidak dapat menaikkan perannya sendiri melalui browser.
+
+### Batasan tahap 1
+- Dashboard guru, manajemen kelas, kode gabung kelas, dan sinkronisasi progres ke database belum diaktifkan pada tahap ini.
+- Progres pembelajaran yang sudah ada masih menggunakan penyimpanan browser (`localStorage`). Login sudah disiapkan, tetapi pemantauan lintas perangkat dan rekap kelas menjadi pekerjaan tahap berikutnya.
+- Jika Supabase belum dihubungkan, halaman masuk tetap dapat dibuka dan tombol pratinjau dapat digunakan; pendaftaran dan login sungguhan akan aktif setelah environment variables dan SQL dipasang.

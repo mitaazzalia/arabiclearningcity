@@ -17,6 +17,9 @@ import { localLessons } from './data/lessons'
 import { attachQuestionBanks } from './data/questionBanks'
 import { loadLessons } from './lib/lessonRepository'
 import type { DifficultyLevel, GradeLevel, Lesson } from './types'
+import type { Session } from '@supabase/supabase-js'
+import AuthScreen, { PasswordRecoveryScreen } from './components/AuthScreen'
+import { supabase } from './lib/supabase'
 
 const districtIcons: Record<DistrictId, LucideIcon> = {
   education: GraduationCap,
@@ -28,6 +31,11 @@ const districtIcons: Record<DistrictId, LucideIcon> = {
 }
 
 function App() {
+  const [authSession, setAuthSession] = useState<Session | null>(null)
+  const [authLoading, setAuthLoading] = useState(true)
+  const [passwordRecovery, setPasswordRecovery] = useState(false)
+  const [guestPreview, setGuestPreview] = useState(false)
+  const [accountRole, setAccountRole] = useState<'student' | 'teacher' | 'admin' | 'teacher_pending' | 'preview'>('preview')
   const [grade, setGrade] = useState<GradeLevel>('SMP')
   const [lessons, setLessons] = useState<Lesson[]>(() => attachQuestionBanks(enrichLessons([...localLessons, ...extraLessons, ...additionalCityLessons, ...expandedCityLessons])))
   const [dataSource, setDataSource] = useState<'local' | 'supabase'>('local')
@@ -46,6 +54,62 @@ function App() {
     try { return Number(window.localStorage.getItem('alu-city-v04-xp') ?? 0) || 0 } catch { return 0 }
   })
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
+
+  useEffect(() => {
+    if (!supabase) {
+      setAuthLoading(false)
+      return
+    }
+    let active = true
+    supabase.auth.getSession().then(({ data }) => {
+      if (!active) return
+      setAuthSession(data.session)
+      setAuthLoading(false)
+    }).catch(() => {
+      if (active) setAuthLoading(false)
+    })
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') setPasswordRecovery(true)
+      setAuthSession(session)
+      if (session) setGuestPreview(false)
+      setAuthLoading(false)
+    })
+    return () => {
+      active = false
+      subscription.unsubscribe()
+    }
+  }, [])
+
+  useEffect(() => {
+    const accountGrade = authSession?.user.user_metadata?.grade_level
+    if (accountGrade === 'SMP' || accountGrade === 'SMA') setGrade(accountGrade)
+  }, [authSession?.user.id])
+
+  useEffect(() => {
+    let active = true
+    if (!authSession || !supabase) {
+      setAccountRole('preview')
+      return
+    }
+    const fallbackRole = authSession.user.user_metadata?.requested_role === 'teacher' ? 'teacher_pending' : 'student'
+    supabase.from('profiles').select('role').eq('id', authSession.user.id).maybeSingle().then(({ data }) => {
+      if (!active) return
+      const role = data?.role
+      if (role === 'teacher' || role === 'admin' || role === 'student') setAccountRole(role)
+      else setAccountRole(fallbackRole)
+    }).catch(() => {
+      if (active) setAccountRole(fallbackRole)
+    })
+    return () => { active = false }
+  }, [authSession?.user.id])
+
+  const handleSignOut = async () => {
+    if (authSession && supabase) {
+      await supabase.auth.signOut()
+    } else {
+      setGuestPreview(false)
+    }
+  }
 
   useEffect(() => {
     let mounted = true
@@ -123,6 +187,22 @@ function App() {
 
   const activeDistrictData = cityDistricts.find((district) => district.id === activeDistrict) ?? null
 
+  if (authLoading) {
+    return <div className="auth-loading"><span className="auth-spinner"/><strong>Menyiapkan Kota Bahasa Arab...</strong><small>Memeriksa sesi akunmu</small></div>
+  }
+
+  if (passwordRecovery) {
+    return <PasswordRecoveryScreen onDone={() => setPasswordRecovery(false)}/>
+  }
+
+  if (!authSession && !guestPreview) {
+    return <AuthScreen onPreview={() => setGuestPreview(true)}/>
+  }
+
+  const accountName = authSession?.user.user_metadata?.display_name || authSession?.user.email?.split('@')[0] || 'Tamu'
+  const accountInitial = String(accountName).trim().charAt(0).toUpperCase() || 'A'
+  const roleLabel = accountRole === 'teacher' ? 'Akun guru' : accountRole === 'admin' ? 'Administrator' : accountRole === 'teacher_pending' ? 'Menunggu persetujuan guru' : authSession ? 'Akun siswa' : 'Pratinjau'
+
   return (
     <div className="city-app-shell">
       <aside className={`city-sidebar ${mobileNavOpen ? 'mobile-open' : ''}`}>
@@ -151,7 +231,7 @@ function App() {
             <div className="mission-track"><i style={{ width: `${progress}%` }}/></div>
             <small>{completedIds.length} dari {lessons.length} materi tuntas</small>
           </div>
-          <div className="city-data-status"><i/> {dataSource === 'supabase' ? 'Terhubung ke Supabase' : 'Mode demo lokal'} · v0.6</div>
+          <div className="city-data-status"><i/> {dataSource === 'supabase' ? 'Terhubung ke Supabase' : 'Mode demo lokal'} · v0.7</div>
         </div>
       </aside>
 
@@ -167,7 +247,8 @@ function App() {
               <button className={grade === 'SMA' ? 'selected' : ''} onClick={() => setGrade('SMA')} type="button">SMA / MA</button>
             </div>
             <div className="city-xp"><Zap size={15} fill="currentColor"/><strong>{xp} XP</strong></div>
-            <div className="city-avatar">A</div>
+            <div className="city-account-meta"><strong>{accountName}</strong><small>{roleLabel}</small></div>
+            <button className="city-avatar city-avatar-button" onClick={handleSignOut} type="button" title={authSession ? 'Keluar dari akun' : 'Kembali ke halaman masuk'} aria-label={authSession ? 'Keluar dari akun' : 'Kembali ke halaman masuk'}>{accountInitial}</button>
           </div>
         </header>
 
